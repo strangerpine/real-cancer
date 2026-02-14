@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   OncSim — Global Styles
+   Zone: Shell
+   Muted Luxury aesthetic with warm cream tones and jewel accents
+   ============================================================================ */
+
+@layer base {
+  /* ---- Muted Luxury Landing Mode ---- */
+  :root {
+    --color-cream: #FAF7F2;
+    --color-cream-warm: #F5F0E8;
+    --color-cream-deep: #EDE6DA;
+    --color-navy: #1B365D;
+    --color-navy-light: #2A4A7A;
+    --color-burgundy: #722F37;
+    --color-forest: #2D4A3E;
+    --color-gold: #C4A962;
+    --color-gold-muted: #B8A878;
+    --color-charcoal: #2C2C2C;
+    --color-charcoal-muted: #6B6B6B;
+
+    /* Legacy dark mode vars for simulator */
+    --color-primary: #14b8a6;
+    --color-accent: #22d3ee;
+    --color-surface: #0f172a;
+    --color-surface-light: #1e293b;
+    --color-text: #f1f5f9;
+    --color-text-muted: #94a3b8;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-lora), 'Lora', Georgia, serif;
+  }
+
+  /* ---- Elegant Selection ---- */
+  ::selection {
+    background-color: rgba(196, 169, 98, 0.25);
+    color: #1B365D;
+  }
+
+  /* ---- Refined Focus rings ---- */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-navy;
+  }
+
+  /* ---- Luxury Scrollbar ---- */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #F5F0E8;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #C4A962;
+    border-radius: 4px;
+    border: 2px solid #F5F0E8;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #A89050;
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #C4A962 #F5F0E8;
+  }
+}
+
+@layer components {
+  /* ============================================================================
+     Muted Luxury Components
+     ============================================================================ */
+
+  /* ---- Luxury Button ---- */
+  .lux-btn {
+    @apply inline-flex items-center justify-center gap-3
+           px-8 py-4 font-display text-sm font-medium uppercase tracking-[0.2em]
+           transition-all duration-500 ease-out
+           focus-visible:outline-2 focus-visible:outline-offset-2
+           focus-visible:outline-navy
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .lux-btn-primary {
+    @apply lux-btn border-2 border-navy bg-navy text-cream
+           hover:bg-transparent hover:text-navy;
+  }
+
+  .lux-btn-outline {
+    @apply lux-btn border border-charcoal/30 bg-transparent text-charcoal
+           hover:border-navy hover:text-navy;
+  }
+
+  .lux-btn-gold {
+    @apply lux-btn border-2 border-gold bg-transparent text-gold
+           hover:bg-gold hover:text-cream;
+  }
+
+  /* ---- Luxury Card ---- */
+  .lux-card {
+    @apply bg-cream-warm border border-charcoal/10 p-8
+           shadow-luxury transition-all duration-500
+           hover:shadow-luxury-lg hover:border-gold/30;
+  }
+
+  /* ---- Decorative Line ---- */
+  .lux-line {
+    @apply h-px bg-gradient-to-r from-transparent via-gold to-transparent;
+  }
+
+  .lux-line-vertical {
+    @apply w-px bg-gradient-to-b from-transparent via-gold to-transparent;
+  }
+
+  /* ---- Section Divider ---- */
+  .lux-divider {
+    @apply flex items-center gap-6 text-caption uppercase tracking-[0.3em] text-charcoal-muted;
+  }
+
+  .lux-divider::before,
+  .lux-divider::after {
+    content: '';
+    @apply h-px flex-1 bg-charcoal/15;
+  }
+
+  /* ---- Elegant Label ---- */
+  .lux-label {
+    @apply font-display text-caption uppercase tracking-[0.25em] text-charcoal-muted;
+  }
+
+  /* ---- Display Heading ---- */
+  .lux-heading {
+    @apply font-display font-light text-navy leading-tight;
+  }
+
+  /* ---- Gold Accent Text ---- */
+  .text-gold-gradient {
+    @apply bg-gradient-to-r from-gold-dark via-gold to-gold-light bg-clip-text text-transparent;
+  }
+
+  /* ============================================================================
+     Simulator Dark Mode Components (kept for /simulator page)
+     ============================================================================ */
+
+  /* ---- Card / panel base ---- */
+  .onc-card {
+    @apply rounded-xl border border-surface-border bg-surface-light p-4
+           shadow-lg shadow-black/20 backdrop-blur-sm;
+  }
+
+  /* ---- Glow border effect ---- */
+  .onc-glow {
+    @apply relative;
+    box-shadow:
+      0 0 15px rgba(20, 184, 166, 0.15),
+      inset 0 0 15px rgba(20, 184, 166, 0.05);
+  }
+
+  /* ---- Button base ---- */
+  .onc-btn {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-lg px-4 py-2 text-sm font-medium
+           transition-all duration-200 ease-out
+           focus-visible:outline-2 focus-visible:outline-offset-2
+           focus-visible:outline-primary
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .onc-btn-primary {
+    @apply onc-btn bg-primary text-white
+           hover:bg-primary-light hover:shadow-lg hover:shadow-primary/25
+           active:scale-[0.98];
+  }
+
+  .onc-btn-ghost {
+    @apply onc-btn bg-transparent text-slate-300
+           hover:bg-surface-lighter hover:text-white;
+  }
+
+  /* ---- Label for inputs ---- */
+  .onc-label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-slate-400;
+  }
+
+  /* ---- Section heading ---- */
+  .onc-heading {
+    @apply text-lg font-bold text-white;
+  }
+}
+
+@layer utilities {
+  /* ---- Gradient text ---- */
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+
+  /* ---- Hide scrollbar but keep functionality ---- */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ---- Stagger animation delays ---- */
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
+  .stagger-5 { animation-delay: 0.5s; }
+  .stagger-6 { animation-delay: 0.6s; }
+
+  /* ---- Initial opacity for animations ---- */
+  .animate-init {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "tumor-growth-engine",
+  "version": "1.0.0",
+  "description": "Tumor growth simulation engine with RK4 solver and treatment models",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "vitest": "^1.2.0"
+  }
+}
