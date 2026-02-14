@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 
@@ -52,6 +52,7 @@ const MathExplainer = dynamic(
 import type { SimulationConfig, TreatmentConfig, SimulationOutput } from '@/types';
 import { DEFAULT_SIMULATION_CONFIG, DEFAULT_TREATMENT_CONFIG } from '@/lib/constants';
 import { formatVolume, formatDay, formatCellCount, volumeToCellCount } from '@/lib/formatters';
+import { runSimulation } from '@/engine';
 
 // ---------------------------------------------------------------------------
 // Placeholder Components (shown while dynamic imports load)
@@ -180,9 +181,10 @@ interface StatsDisplayProps {
 
 function StatsDisplay({ currentVolume, doublingTime, phaseLabel, currentDay }: StatsDisplayProps) {
   const cellCount = volumeToCellCount(currentVolume);
+  const formattedDoublingTime = doublingTime > 0 ? `${doublingTime.toFixed(1)} days` : 'N/A';
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <div className="onc-card text-center py-3">
         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Volume</p>
         <p className="text-lg font-bold text-primary">{formatVolume(currentVolume)}</p>
@@ -190,6 +192,10 @@ function StatsDisplay({ currentVolume, doublingTime, phaseLabel, currentDay }: S
       <div className="onc-card text-center py-3">
         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Cell Count</p>
         <p className="text-lg font-bold text-accent">{formatCellCount(cellCount)}</p>
+      </div>
+      <div className="onc-card text-center py-3">
+        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Doubling Time</p>
+        <p className="text-lg font-bold text-yellow-400">{formattedDoublingTime}</p>
       </div>
       <div className="onc-card text-center py-3">
         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Phase</p>
@@ -214,45 +220,48 @@ export default function SimulatorPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [currentDay, setCurrentDay] = useState(0);
 
-  // Simulated output (placeholder until useSimulation hook is implemented)
-  const [output, setOutput] = useState<SimulationOutput | null>(() => {
-    // Generate initial placeholder data
-    const timePoints: number[] = [];
-    const volumes: number[] = [];
-    const cellCounts: number[] = [];
+  // Run simulation when config or treatment changes
+  const output = useMemo<SimulationOutput | null>(() => {
+    try {
+      return runSimulation(config, treatment);
+    } catch (error) {
+      console.error('Simulation error:', error);
+      return null;
+    }
+  }, [config, treatment]);
 
-    for (let t = 0; t <= config.totalDays; t += config.timeStepDays) {
-      timePoints.push(t);
-      // Simple exponential growth for placeholder
-      const volume = config.initialVolume * Math.exp(config.growthRate * t);
-      const clampedVolume = Math.min(volume, config.carryingCapacity);
-      volumes.push(clampedVolume);
-      cellCounts.push(clampedVolume * 1e6);
+  // Current volume at current day - uses binary search for proper time point lookup
+  const currentVolume = useMemo(() => {
+    if (!output || output.timePoints.length === 0) return config.initialVolume;
+
+    // Binary search to find the closest time point <= currentDay
+    const timePoints = output.timePoints;
+    let left = 0;
+    let right = timePoints.length - 1;
+
+    // Handle edge cases
+    if (currentDay <= timePoints[0]) return output.volumes[0] ?? config.initialVolume;
+    if (currentDay >= timePoints[right]) return output.volumes[right] ?? config.initialVolume;
+
+    // Binary search for the largest time point <= currentDay
+    while (left < right) {
+      const mid = Math.ceil((left + right + 1) / 2);
+      if (timePoints[mid] <= currentDay) {
+        left = mid;
+      } else {
+        right = mid - 1;
+      }
     }
 
-    return {
-      timePoints,
-      volumes,
-      cellCounts,
-      doublingTime: Math.LN2 / config.growthRate,
-      phaseLabel: 'Lag Phase',
-    };
-  });
+    return output.volumes[left] ?? config.initialVolume;
+  }, [output, currentDay, config.initialVolume]);
 
-  // Current volume at current day
-  const currentVolume = useMemo(() => {
-    if (!output) return config.initialVolume;
-    const index = Math.floor(currentDay / config.timeStepDays);
-    return output.volumes[Math.min(index, output.volumes.length - 1)] ?? config.initialVolume;
-  }, [output, currentDay, config.timeStepDays, config.initialVolume]);
-
-  // Phase label based on current position
-  const currentPhase = useMemo(() => {
+  // Phase label based on current position - uses valid PhaseLabel values
+  const currentPhase = useMemo((): string => {
     const ratio = currentVolume / config.carryingCapacity;
     if (ratio < 0.01) return 'Lag Phase';
     if (ratio < 0.3) return 'Exponential Growth';
-    if (ratio < 0.7) return 'Linear Growth';
-    if (ratio < 0.95) return 'Deceleration';
+    if (ratio < 0.9) return 'Linear Growth';
     return 'Plateau';
   }, [currentVolume, config.carryingCapacity]);
 
@@ -263,13 +272,75 @@ export default function SimulatorPage() {
     setIsRunning(false);
     setCurrentDay(0);
   }, []);
+  const handlePlayPause = useCallback(() => {
+    setIsRunning((prev) => !prev);
+  }, []);
 
   const handleDayChange = useCallback((day: number) => {
     setCurrentDay(day);
   }, []);
 
+  const handleConfigChange = useCallback((newConfig: SimulationConfig) => {
+    setConfig(newConfig);
+  }, []);
+
+  const handleTreatmentChange = useCallback((newTreatment: TreatmentConfig) => {
+    setTreatment(newTreatment);
+  }, []);
+
+  // Ref to track animation frame and starting values
+  const animationRef = useRef<{
+    frameId: number | null;
+    startTime: number;
+    startDay: number;
+  }>({ frameId: null, startTime: 0, startDay: 0 });
+
+  // Animation loop for playback - only depends on isRunning and totalDays
+  useEffect(() => {
+    if (!isRunning) {
+      // Clean up any existing animation when stopped
+      if (animationRef.current.frameId !== null) {
+        cancelAnimationFrame(animationRef.current.frameId);
+        animationRef.current.frameId = null;
+      }
+      return;
+    }
+
+    const daysPerSecond = 10; // Playback speed
+    animationRef.current.startTime = performance.now();
+    animationRef.current.startDay = currentDay;
+
+    const animate = (now: number) => {
+      const elapsed = (now - animationRef.current.startTime) / 1000;
+      const newDay = animationRef.current.startDay + elapsed * daysPerSecond;
+
+      if (newDay >= config.totalDays) {
+        setCurrentDay(config.totalDays);
+        setIsRunning(false);
+        animationRef.current.frameId = null;
+        return;
+      }
+
+      setCurrentDay(newDay);
+      animationRef.current.frameId = requestAnimationFrame(animate);
+    };
+
+    animationRef.current.frameId = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationRef.current.frameId !== null) {
+        cancelAnimationFrame(animationRef.current.frameId);
+        animationRef.current.frameId = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning, config.totalDays]); // Intentionally exclude currentDay to prevent multiple loops
+
   // State for math explainer expansion
   const [isExplainerExpanded, setIsExplainerExpanded] = useState(false);
+
+  // Treatment start day for chart visualization
+  const treatmentStartDay = treatment.type !== 'none' ? treatment.startDay : undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-surface">
@@ -298,7 +369,12 @@ export default function SimulatorPage() {
                 </svg>
                 Parameters
               </h2>
-              <SimulatorPanel />
+              <SimulatorPanel
+                config={config}
+                treatment={treatment}
+                onConfigChange={handleConfigChange}
+                onTreatmentChange={handleTreatmentChange}
+              />
             </div>
           </aside>
 
@@ -323,7 +399,12 @@ export default function SimulatorPage() {
                 Growth Curve
               </h2>
               <div className="h-[calc(100%-3rem)]">
-                <GrowthCurveChart />
+                <GrowthCurveChart
+                  output={output}
+                  currentDay={currentDay}
+                  carryingCapacity={config.carryingCapacity}
+                  treatmentStartDay={treatmentStartDay}
+                />
               </div>
             </div>
           </aside>
@@ -369,7 +450,14 @@ export default function SimulatorPage() {
 
                 {/* Timeline */}
                 <div className="flex-1">
-                  <TimelineSlider />
+                  <TimelineSlider
+                    currentDay={Math.round(currentDay)}
+                    totalDays={config.totalDays}
+                    isRunning={isRunning}
+                    onDayChange={handleDayChange}
+                    onPlayPause={handlePlayPause}
+                    onReset={handleReset}
+                  />
                 </div>
 
                 {/* Day display */}
@@ -406,7 +494,7 @@ export default function SimulatorPage() {
 
             {isExplainerExpanded && (
               <div className="mt-4 border-t border-surface-border pt-4">
-                <MathExplainer />
+                <MathExplainer modelType={config.modelType} />
               </div>
             )}
           </div>

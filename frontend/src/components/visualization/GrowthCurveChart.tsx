@@ -14,29 +14,19 @@ import {
   Legend,
   TooltipProps,
 } from 'recharts';
+import type { SimulationOutput } from '@/types';
 
-/**
- * Expected from @/types - simulation output structure
- * Engine agent will define the canonical version
- */
-interface SimulationDataPoint {
+/** Internal data point format for Recharts */
+interface ChartDataPoint {
   day: number;
   volume: number;
   cellCount?: number;
 }
 
-interface SimulationOutput {
-  data: SimulationDataPoint[];
-  parameters: {
-    carryingCapacity?: number;
-    initialVolume?: number;
-    growthRate?: number;
-  };
-}
-
-interface GrowthCurveChartProps {
+export interface GrowthCurveChartProps {
   output: SimulationOutput | null;
   currentDay: number;
+  carryingCapacity?: number;
   treatmentStartDay?: number;
 }
 
@@ -67,7 +57,7 @@ function CustomTooltip({ active, payload, label }: TooltipProps<number, string>)
     return null;
   }
 
-  const dataPoint = payload[0].payload as SimulationDataPoint;
+  const dataPoint = payload[0].payload as ChartDataPoint;
 
   return (
     <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 shadow-xl">
@@ -87,27 +77,43 @@ function CustomTooltip({ active, payload, label }: TooltipProps<number, string>)
 export default function GrowthCurveChart({
   output,
   currentDay,
+  carryingCapacity,
   treatmentStartDay,
 }: GrowthCurveChartProps) {
+  // Convert parallel arrays to chart data points with safety checks
+  const chartData = useMemo(() => {
+    if (!output) return [];
+
+    // Validate array alignment - all arrays should have the same length
+    const len = output.timePoints.length;
+    if (output.volumes.length !== len || output.cellCounts.length !== len) {
+      console.warn('GrowthCurveChart: Array length mismatch in simulation output');
+    }
+
+    return output.timePoints.map((day, i) => ({
+      day,
+      // Use nullish coalescing to handle potential out-of-bounds access
+      volume: output.volumes[i] ?? 0,
+      cellCount: output.cellCounts[i] ?? 0,
+    }));
+  }, [output]);
+
   const visibleData = useMemo(() => {
-    if (!output?.data) return [];
-    return output.data.filter((point) => point.day <= currentDay);
-  }, [output, currentDay]);
+    return chartData.filter((point) => point.day <= currentDay);
+  }, [chartData, currentDay]);
 
-  const carryingCapacity = output?.parameters.carryingCapacity;
-
-  const totalDays = output?.data.length
-    ? output.data[output.data.length - 1].day
+  const totalDays = chartData.length > 0
+    ? chartData[chartData.length - 1].day
     : 100;
 
   const maxVolume = useMemo(() => {
-    if (!output?.data || output.data.length === 0) return 100;
-    const dataMax = Math.max(...output.data.map((d) => d.volume));
+    if (chartData.length === 0) return 100;
+    const dataMax = Math.max(...chartData.map((d) => d.volume));
     const capacityMax = carryingCapacity || 0;
     return Math.max(dataMax, capacityMax) * 1.1;
-  }, [output, carryingCapacity]);
+  }, [chartData, carryingCapacity]);
 
-  if (!output?.data || output.data.length === 0) {
+  if (chartData.length === 0) {
     return (
       <div className="w-full h-full min-h-[300px] bg-slate-900 rounded-xl flex items-center justify-center">
         <p className="text-slate-500">No simulation data available</p>
@@ -190,7 +196,7 @@ export default function GrowthCurveChart({
             strokeDasharray="4 4"
             strokeWidth={2}
             label={{
-              value: `Day ${currentDay}`,
+              value: `Day ${Math.round(currentDay)}`,
               position: 'top',
               fill: '#14b8a6',
               fontSize: 11,

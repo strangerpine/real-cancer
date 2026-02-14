@@ -250,39 +250,81 @@ export function runSimulation(
   if (treatment.type !== 'none') {
     const { startDay, dosage, frequency } = treatment;
 
+    // Treatment conversion constants with clinical rationale
+    // These values are simplified for educational purposes
+
+    /** Maximum radiation dose per fraction in Gy (clinical range: 1.8-3 Gy) */
+    const MAX_RADIATION_DOSE_GY = 4;
+
+    /** Standard radiation course duration in days (typical: 5-7 weeks) */
+    const RADIATION_COURSE_DAYS = 30;
+
+    /** Maximum chemotherapy kill fraction per cycle (30% is aggressive) */
+    const MAX_CHEMO_KILL_FRACTION = 0.3;
+
+    /** Standard chemotherapy regimen duration in days (6 months) */
+    const CHEMO_REGIMEN_DAYS = 180;
+
+    /** Maximum immunotherapy kill rate per day */
+    const MAX_IMMUNO_KILL_RATE = 0.02;
+
+    /** Immunotherapy half-max constant (tumor volume where effect is 50%) */
+    const IMMUNO_HALF_MAX_MM3 = 100;
+
+    /** Standard immunotherapy duration in days (3 months) */
+    const IMMUNO_DURATION_DAYS = 90;
+
     switch (treatment.type) {
       case 'radiation':
+        // Radiation: dosage 0-1 scales to 0-MAX_RADIATION_DOSE_GY per fraction
+        // Fractions calculated to fit within the treatment course
         backendTreatment = {
           type: 'radiation',
-          alpha: treatment.alphaParam ?? 0.3,
-          beta: treatment.betaParam ?? 0.03,
-          dosePerFraction: dosage * 4,
-          fractions: Math.ceil(30 / frequency),
+          alpha: treatment.alphaParam ?? 0.3, // Default LQ model alpha
+          beta: treatment.betaParam ?? 0.03,  // Default LQ model beta (alpha/beta ratio ~10)
+          dosePerFraction: dosage * MAX_RADIATION_DOSE_GY,
+          fractions: Math.min(
+            Math.ceil(RADIATION_COURSE_DAYS / frequency),
+            Math.ceil((config.totalDays - startDay) / frequency) // Don't exceed simulation
+          ),
           startDay,
           frequency,
         };
         break;
 
       case 'chemotherapy':
+        // Chemotherapy: dosage 0-1 scales to 0-MAX_CHEMO_KILL_FRACTION kill per cycle
+        // Cycles calculated but capped to fit within simulation duration
         backendTreatment = {
           type: 'chemotherapy',
-          killFraction: dosage * 0.3,
+          killFraction: dosage * MAX_CHEMO_KILL_FRACTION,
           dosage,
-          cycles: Math.ceil(180 / frequency),
+          cycles: Math.min(
+            Math.ceil(CHEMO_REGIMEN_DAYS / frequency),
+            Math.ceil((config.totalDays - startDay) / frequency) // Don't exceed simulation
+          ),
           startDay,
           frequency,
         };
         break;
 
       case 'immunotherapy':
+        // Immunotherapy: dosage 0-1 scales to immune-mediated kill rate
+        // Duration is fixed but capped to simulation duration
         backendTreatment = {
           type: 'immunotherapy',
-          immuneKillRate: dosage * 0.02,
-          halfMaxConstant: 100,
+          immuneKillRate: dosage * MAX_IMMUNO_KILL_RATE,
+          halfMaxConstant: IMMUNO_HALF_MAX_MM3,
           startDay,
-          duration: 90,
+          duration: Math.min(IMMUNO_DURATION_DAYS, config.totalDays - startDay),
         };
         break;
+
+      default: {
+        // Exhaustiveness check - TypeScript will error if a case is missing
+        const exhaustiveCheck: never = treatment.type;
+        console.error(`Unhandled treatment type: ${exhaustiveCheck}`);
+      }
     }
   }
 
