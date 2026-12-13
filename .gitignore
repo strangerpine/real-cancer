@@ -2,23 +2,28 @@
 node_modules/
 dist/
 build/
+out/
 coverage/
+.next/
 .vercel/
 *.tsbuildinfo
+next-env.d.ts
 
 # Local settings, credentials and logs
 .env
 .env.*
+.env*.local
 !.env.example
 !.env.sample
 *.pem
 *.key
+*.p12
+*.pfx
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 .DS_Store
-.next/
-next-env.d.ts
 
 # Private configuration and machine-specific files
 .claude/settings.local.json
-*.p12
-*.pfx

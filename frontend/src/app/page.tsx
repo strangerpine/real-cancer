@@ -1,10 +1,3 @@
-// =============================================================================
-// OncSim — Landing Page
-// =============================================================================
-// Zone: Shell
-// Muted Luxury + Medical aesthetic: warm cream, jewel tones, clinical precision
-// =============================================================================
-
 import Link from 'next/link';
 
 function Navigation() {

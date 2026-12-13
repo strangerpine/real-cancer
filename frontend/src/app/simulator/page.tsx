@@ -1,17 +1,9 @@
-// =============================================================================
-// OncSim — Simulator Page
-// =============================================================================
-// Zone: Shell
-// Composes visualization (Zone 2) and controls (Zone 3) into the main app
-// =============================================================================
-
 'use client';
 
 import { useState, useCallback, useMemo, useEffect, useEffectEvent, useRef } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 
-// Import components from Zone 2 (Render)
 import TumorVisualization3D from '@/components/visualization/TumorVisualization3D';
 
 // Dynamic imports for heavy components to improve initial load
@@ -31,7 +23,6 @@ const TimelineSlider = dynamic(
   }
 );
 
-// Import components from Zone 3 (Controls)
 const SimulatorPanel = dynamic(
   () => import('@/components/controls/SimulatorPanel'),
   {

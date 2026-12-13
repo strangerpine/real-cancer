@@ -1,12 +1,4 @@
-// =============================================================================
-// OncSim — Shared Type Definitions
-// =============================================================================
-// Zone: Engine (ONLY Engine agent edits this file)
-// Read by: ALL agents
-//
-// This is the single source of truth for all shared interfaces.
-// If you need a new type, request Engine to add it here.
-// =============================================================================
+// Shared frontend type definitions for OncSim.
 
 // ---------------------------------------------------------------------------
 // Enums / Union Types
@@ -116,30 +108,6 @@ export interface SimulationOutput {
 }
 
 // ---------------------------------------------------------------------------
-// Simulation State (for React state management)
-// ---------------------------------------------------------------------------
-
-/**
- * Complete simulation state, used by the useSimulation hook.
- */
-export interface SimulationState {
-  /** Current simulation parameters */
-  config: SimulationConfig;
-
-  /** Current treatment configuration */
-  treatment: TreatmentConfig;
-
-  /** Most recent simulation output (null before first run) */
-  output: SimulationOutput | null;
-
-  /** Whether the simulation is actively running/animating */
-  isRunning: boolean;
-
-  /** Current day in the animation playback */
-  currentDay: number;
-}
-
-// ---------------------------------------------------------------------------
 // Cancer Preset Data
 // ---------------------------------------------------------------------------
 
@@ -197,28 +165,3 @@ export interface ModelInfo {
   /** Limitation of this model */
   cons: string;
 }
-
-// ---------------------------------------------------------------------------
-// Engine Function Signatures (for type-safe imports)
-// ---------------------------------------------------------------------------
-
-/**
- * A growth model function computes dV/dt given current state.
- * @param volume - Current tumor volume in mm³
- * @param config - Simulation configuration
- * @returns Rate of volume change dV/dt in mm³/day
- */
-export type GrowthModelFn = (volume: number, config: SimulationConfig) => number;
-
-/**
- * A treatment effect function computes the fractional cell kill.
- * @param volume - Current tumor volume in mm³
- * @param day - Current simulation day
- * @param treatment - Treatment configuration
- * @returns Volume after treatment effect in mm³
- */
-export type TreatmentEffectFn = (
-  volume: number,
-  day: number,
-  treatment: TreatmentConfig
-) => number;

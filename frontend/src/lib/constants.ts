@@ -1,11 +1,4 @@
-// =============================================================================
-// OncSim — Constants & Preset Data
-// =============================================================================
-// Zone: Shell
-// Agent: Shell
-//
 // Literature-based cancer presets, growth model metadata, and default configs.
-// =============================================================================
 
 import type {
   CancerPreset,
@@ -166,13 +159,4 @@ export const PARAMETER_RANGES = {
   dosage: { min: 0, max: 1, step: 0.05, unit: '' },
   startDay: { min: 0, max: 365, step: 1, unit: 'days' },
   frequency: { min: 1, max: 60, step: 1, unit: 'days' },
-} as const;
-
-/** Colors used in charts and visualizations */
-export const CHART_COLORS = {
-  exponential: '#f59e0b',  // amber
-  logistic: '#14b8a6',     // teal
-  gompertz: '#8b5cf6',     // purple
-  treatment: '#ef4444',    // red
-  baseline: '#64748b',     // slate
 } as const;
