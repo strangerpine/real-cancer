@@ -17,3 +17,8 @@ coverage/
 .DS_Store
 .next/
 next-env.d.ts
+
+# Private configuration and machine-specific files
+.claude/settings.local.json
+*.p12
+*.pfx
