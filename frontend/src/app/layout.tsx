@@ -1,10 +1,3 @@
-// =============================================================================
-// OncSim — Root Layout
-// =============================================================================
-// Zone: Shell
-// Muted Luxury aesthetic with Cormorant Garamond & Lora serif fonts
-// =============================================================================
-
 import type { Metadata } from 'next';
 import '@fontsource-variable/inter/index.css';
 import '@fontsource-variable/cormorant-garamond/index.css';

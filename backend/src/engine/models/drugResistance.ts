@@ -43,7 +43,6 @@ import type {
   VectorDerivativeFunction,
   ChemotherapyConfig,
 } from '../../types';
-import { solveVector } from '../solver';
 
 /**
  * Creates the derivative function for the drug resistance model.
@@ -164,8 +163,6 @@ export function simulateDrugResistance(
     throw new Error('Growth rates must be non-negative');
   }
 
-  const totalSteps = Math.ceil(totalDays / timeStep);
-
   // Calculate initial populations
   const initialTotal = 1.0; // Start with 1 mm³ total volume
   const initialResistant = initialTotal * initialResistantFraction;
@@ -262,7 +259,7 @@ export function simulateDrugResistance(
  */
 export function estimateTimeToResistance(
   initialResistantFraction: number,
-  mutationRate: number,
+  _mutationRate: number,
   sensitiveGrowthRate: number,
   resistantGrowthRate: number,
   treatmentKillRate: number

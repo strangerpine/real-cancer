@@ -117,7 +117,6 @@ export {
 import type {
   SimulationConfig,
   SimulationOutput,
-  TreatmentConfig,
   ExtendedTreatmentConfig,
 } from '../types';
 import { exponentialGrowth } from './models/exponential';
