@@ -6,28 +6,10 @@
 // =============================================================================
 
 import type { Metadata } from 'next';
-import { Inter, Cormorant_Garamond, Lora } from 'next/font/google';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/cormorant-garamond/index.css';
+import '@fontsource-variable/lora/index.css';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-cormorant',
-  weight: ['300', '400', '500', '600', '700'],
-});
-
-const lora = Lora({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-lora',
-  weight: ['400', '500', '600', '700'],
-});
 
 export const metadata: Metadata = {
   title: 'OncSim | Interactive Tumor Growth Simulator',
@@ -71,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${lora.variable} ${inter.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-cream font-body text-charcoal antialiased">
         <div className="mx-auto max-w-[1920px]">{children}</div>
       </body>

@@ -12,7 +12,7 @@ import {
   ReferenceLine,
   ReferenceArea,
   Legend,
-  TooltipProps,
+  type TooltipContentProps,
 } from 'recharts';
 import type { SimulationOutput } from '@/types';
 
@@ -52,7 +52,7 @@ function formatCellCount(count: number): string {
   }
 }
 
-function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }
@@ -203,7 +203,7 @@ export default function GrowthCurveChart({
             }}
           />
 
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={CustomTooltip} />
 
           <Legend
             wrapperStyle={{ paddingTop: '10px' }}

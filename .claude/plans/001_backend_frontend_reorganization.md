@@ -1,8 +1,7 @@
 # Plan 001: Backend / Frontend Folder Reorganization
 
-> **Status:** PENDING — waiting for Claude to implement
-> **Created:** 2026-02-14
-> **Priority:** HIGH — must be completed before any further development
+> Archived migration plan. These paths were relative to the old repository root.
+> The workspace has been reorganized. Follow the root README for setup.
 
 ## Goal
 
@@ -129,24 +128,24 @@ Reorganize the entire `/cancer/` repository into two top-level folders — `back
 **1.1** Create the `backend/` directory:
 
 ```bash
-mkdir -p /Users/samaaugla/Downloads/cancer/backend
+mkdir -p ./backend
 ```
 
 **1.2** Move root-level backend source files into `backend/`:
 
 ```bash
-mv /Users/samaaugla/Downloads/cancer/src /Users/samaaugla/Downloads/cancer/backend/src
-mv /Users/samaaugla/Downloads/cancer/tests /Users/samaaugla/Downloads/cancer/backend/tests
-mv /Users/samaaugla/Downloads/cancer/vitest.config.ts /Users/samaaugla/Downloads/cancer/backend/vitest.config.ts
-mv /Users/samaaugla/Downloads/cancer/tsconfig.json /Users/samaaugla/Downloads/cancer/backend/tsconfig.json
-mv /Users/samaaugla/Downloads/cancer/package.json /Users/samaaugla/Downloads/cancer/backend/package.json
-mv /Users/samaaugla/Downloads/cancer/package-lock.json /Users/samaaugla/Downloads/cancer/backend/package-lock.json
+mv ./src ./backend/src
+mv ./tests ./backend/tests
+mv ./vitest.config.ts ./backend/vitest.config.ts
+mv ./tsconfig.json ./backend/tsconfig.json
+mv ./package.json ./backend/package.json
+mv ./package-lock.json ./backend/package-lock.json
 ```
 
 **1.3** Move the `node_modules/` at root level into `backend/`:
 
 ```bash
-mv /Users/samaaugla/Downloads/cancer/node_modules /Users/samaaugla/Downloads/cancer/backend/node_modules
+mv ./node_modules ./backend/node_modules
 ```
 
 ---
@@ -156,7 +155,7 @@ mv /Users/samaaugla/Downloads/cancer/node_modules /Users/samaaugla/Downloads/can
 **2.1** Rename the `oncsim/` directory to `frontend/`:
 
 ```bash
-mv /Users/samaaugla/Downloads/cancer/oncsim /Users/samaaugla/Downloads/cancer/frontend
+mv ./oncsim ./frontend
 ```
 
 ---
@@ -189,15 +188,15 @@ Since Next.js needs the engine code to be within its own `src/` tree for the `@/
 **4.1** Delete the empty stub files in `frontend/src/engine/`:
 
 ```bash
-rm -rf /Users/samaaugla/Downloads/cancer/frontend/src/engine/*
-rm -rf /Users/samaaugla/Downloads/cancer/frontend/tests/engine/*
+rm -rf ./frontend/src/engine/*
+rm -rf ./frontend/tests/engine/*
 ```
 
 **4.2** Copy the implemented engine files from backend into the frontend:
 
 ```bash
-cp -r /Users/samaaugla/Downloads/cancer/backend/src/engine/* /Users/samaaugla/Downloads/cancer/frontend/src/engine/
-cp /Users/samaaugla/Downloads/cancer/backend/src/types/index.ts /Users/samaaugla/Downloads/cancer/frontend/src/types/engine-types.ts
+cp -r ./backend/src/engine/* ./frontend/src/engine/
+cp ./backend/src/types/index.ts ./frontend/src/types/engine-types.ts
 ```
 
 **4.3** Create an adapter file at `frontend/src/engine/adapter.ts` that:
@@ -253,7 +252,7 @@ cp /Users/samaaugla/Downloads/cancer/backend/src/types/index.ts /Users/samaaugla
 **Test 1 — Backend engine tests still pass:**
 
 ```bash
-cd /Users/samaaugla/Downloads/cancer/backend && npm test
+cd ./backend && npm test
 ```
 
 Expected: All 4 test files pass (solver, gompertz, treatment, tier3).
@@ -261,7 +260,7 @@ Expected: All 4 test files pass (solver, gompertz, treatment, tier3).
 **Test 2 — Backend typecheck passes:**
 
 ```bash
-cd /Users/samaaugla/Downloads/cancer/backend && npx tsc --noEmit
+cd ./backend && npx tsc --noEmit
 ```
 
 Expected: No type errors.
@@ -269,7 +268,7 @@ Expected: No type errors.
 **Test 3 — Frontend typecheck passes:**
 
 ```bash
-cd /Users/samaaugla/Downloads/cancer/frontend && npx tsc --noEmit
+cd ./frontend && npx tsc --noEmit
 ```
 
 Expected: No type errors.
@@ -277,7 +276,7 @@ Expected: No type errors.
 **Test 4 — Frontend builds successfully:**
 
 ```bash
-cd /Users/samaaugla/Downloads/cancer/frontend && npm run build
+cd ./frontend && npm run build
 ```
 
 Expected: Next.js production build completes without errors.
@@ -285,7 +284,7 @@ Expected: Next.js production build completes without errors.
 **Test 5 — Frontend dev server starts:**
 
 ```bash
-cd /Users/samaaugla/Downloads/cancer/frontend && npm run dev
+cd ./frontend && npm run dev
 ```
 
 Expected: Server starts on localhost:3000 without errors.

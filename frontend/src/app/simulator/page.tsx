@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useState, useCallback, useMemo, useEffect, useEffectEvent, useRef } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 
@@ -296,44 +296,45 @@ export default function SimulatorPage() {
   }>({ frameId: null, startTime: 0, startDay: 0 });
 
   // Animation loop for playback - only depends on isRunning and totalDays
+  const getStartingDay = useEffectEvent(() => currentDay);
   useEffect(() => {
+    const animation = animationRef.current;
     if (!isRunning) {
       // Clean up any existing animation when stopped
-      if (animationRef.current.frameId !== null) {
-        cancelAnimationFrame(animationRef.current.frameId);
-        animationRef.current.frameId = null;
+      if (animation.frameId !== null) {
+        cancelAnimationFrame(animation.frameId);
+        animation.frameId = null;
       }
       return;
     }
 
     const daysPerSecond = 10; // Playback speed
-    animationRef.current.startTime = performance.now();
-    animationRef.current.startDay = currentDay;
+    animation.startTime = performance.now();
+    animation.startDay = getStartingDay();
 
     const animate = (now: number) => {
-      const elapsed = (now - animationRef.current.startTime) / 1000;
-      const newDay = animationRef.current.startDay + elapsed * daysPerSecond;
+      const elapsed = (now - animation.startTime) / 1000;
+      const newDay = animation.startDay + elapsed * daysPerSecond;
 
       if (newDay >= config.totalDays) {
         setCurrentDay(config.totalDays);
         setIsRunning(false);
-        animationRef.current.frameId = null;
+        animation.frameId = null;
         return;
       }
 
       setCurrentDay(newDay);
-      animationRef.current.frameId = requestAnimationFrame(animate);
+      animation.frameId = requestAnimationFrame(animate);
     };
 
-    animationRef.current.frameId = requestAnimationFrame(animate);
+    animation.frameId = requestAnimationFrame(animate);
 
     return () => {
-      if (animationRef.current.frameId !== null) {
-        cancelAnimationFrame(animationRef.current.frameId);
-        animationRef.current.frameId = null;
+      if (animation.frameId !== null) {
+        cancelAnimationFrame(animation.frameId);
+        animation.frameId = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, config.totalDays]); // Intentionally exclude currentDay to prevent multiple loops
 
   // State for math explainer expansion

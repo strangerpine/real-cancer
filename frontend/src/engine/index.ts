@@ -154,10 +154,11 @@ function runSimulationCore(
     case 'gompertz':
       simulation = gompertzGrowth(config);
       break;
-    default:
+    default: {
       // TypeScript exhaustiveness check
       const exhaustiveCheck: never = config.modelType;
       throw new Error(`Unknown model type: ${exhaustiveCheck}`);
+    }
   }
 
   // Step 2: Apply treatment if provided
@@ -174,10 +175,11 @@ function runSimulationCore(
       return applyImmunotherapy(simulation, treatment, config.growthRate);
     case 'combination':
       return applyCombinationTherapy(simulation, treatment);
-    default:
+    default: {
       // TypeScript exhaustiveness check
       const exhaustiveCheck: never = treatment;
       throw new Error(`Unknown treatment type: ${exhaustiveCheck}`);
+    }
   }
 }
 

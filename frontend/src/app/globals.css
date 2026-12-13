@@ -11,6 +11,9 @@
 @layer base {
   /* ---- Muted Luxury Landing Mode ---- */
   :root {
+    --font-inter: 'Inter Variable';
+    --font-cormorant: 'Cormorant Garamond Variable';
+    --font-lora: 'Lora Variable';
     --color-cream: #FAF7F2;
     --color-cream-warm: #F5F0E8;
     --color-cream-deep: #EDE6DA;
